@@ -7,6 +7,7 @@ import {
   readFileSync,
   readlinkSync,
   realpathSync,
+  statSync,
   unlinkSync,
   writeFileSync,
 } from "node:fs";
@@ -196,7 +197,11 @@ if (mode === "lock-owner") {
   const enable = ["capture", "enable", "--confirm-owner"];
   run(["init", "--untracked"], 0, undefined, other);
   run(["init", "--untracked"], 0, undefined, root);
-  assert.equal(status().status, "review-only");
+  const initialStatus = status();
+  assert.equal(initialStatus.status, "review-only");
+  const { dev, ino } = statSync(root);
+  const identity = JSON.stringify([realpathSync(root), dev, ino, process.getuid!()]);
+  assert.equal(initialStatus.project, createHash("sha256").update(identity).digest("hex"));
   assert.match(run(enable, 1), /requires passing project evidence/);
   const initial = await collect("collect");
   assert.match(initial, /Note staged 3 candidates/);

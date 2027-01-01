@@ -528,13 +528,8 @@ describe("shared ops / autoContextOp", () => {
     await Effect.runPromise(Fiber.interrupt(fiber) as never);
     const exit = await Effect.runPromise(Fiber.await(fiber) as never);
 
-    // The awaited exit must carry the interruption (Failure with an
-    // Interrupt reason), NOT a successful empty payload — the observable
-    // cancellation contract callers rely on. Documented limitation: on the
-    // pinned effect@4.0.0-rc.108 this passes even without autoContextOp's
-    // Exit.hasInterrupts guard, because Effect.exit propagates interruption
-    // natively there; this regression pins the cancellation behavior, not
-    // branch coverage of that future-proofing guard.
+    // Cancellation must propagate as an interruption, never a successful empty payload.
+    // This checks the caller-visible result even if Effect.exit handles interruption itself.
     const exitAny = exit as { _tag?: string };
     expect(exitAny._tag).toBe("Failure");
     expect(Exit.hasInterrupts(exit as never)).toBe(true);

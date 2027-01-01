@@ -3,10 +3,10 @@ packages:
   - "packages/*"
 
 catalog:
-  "@effect/platform-node": 4.0.0-rc.108
-  "@effect/vitest": 4.0.0-rc.108
+  "@effect/platform-node": 4.2.3
+  "@effect/vitest": 4.2.3
   "@types/node": ^22.5.0
-  effect: 4.0.0-rc.108
+  effect: 4.2.3
   tsx: ^4.19.0
   typescript: ^7.0.2
   vite: npm:@voidzero-dev/vite-plus-core@0.2.9

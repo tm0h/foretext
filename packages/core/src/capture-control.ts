@@ -122,7 +122,7 @@ const checkOwned = Effect.fnUntraced(function* (
     stat.type !== type ||
     Option.getOrUndefined(stat.uid) !== actor ||
     (stat.mode & (privateMode ? 0o077 : 0o022)) !== 0 ||
-    (type === "File" && Option.getOrUndefined(stat.nlink) !== 1) ||
+    (type === "File" && Option.getOrUndefined(stat.nlink) !== 1n) ||
     (yield* fs.realPath(file)) !== file
   ) {
     return yield* Effect.fail(controlsUnavailable());
@@ -145,7 +145,8 @@ const openControls = Effect.fnUntraced(function* () {
   yield* checkOwned(projectConfigPath(actualRoot), actor, "File");
   const inode = Option.getOrUndefined(rootStat.ino);
   if (inode === undefined) return yield* Effect.fail(controlsUnavailable());
-  const project = hash([actualRoot, rootStat.dev, inode, actor]);
+  // Preserve the numeric JSON representation used by existing capture controls.
+  const project = hash([actualRoot, Number(rootStat.dev), Number(inode), actor]);
   const directory = path.join(projectDir(actualRoot), "capture");
   yield* fs
     .makeDirectory(directory, { mode: 0o700 })
