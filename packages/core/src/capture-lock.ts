@@ -78,7 +78,7 @@ export const withCaptureLock = <A, E, R>(
       if (
         marker.type !== "File" ||
         !isPrivate(marker) ||
-        Option.getOrUndefined(marker.nlink) !== 1 ||
+        Option.getOrUndefined(marker.nlink) !== 1n ||
         Number(marker.size) !== 0 ||
         (yield* fs.realPath(protocol)) !== protocol
       ) {
