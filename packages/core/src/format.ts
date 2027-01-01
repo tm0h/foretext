@@ -1,11 +1,7 @@
 import { personalStoreName } from "./paths.js";
-/**
- * Output formatting helpers. All return plain strings; chalk handles TTY vs
- * piped automatically (colors are stripped when output is not a TTY).
- */
 import { searchRelevance } from "./search-output.js";
 import { matchingSnippet } from "./snippets.js";
-import chalk from "chalk";
+import { terminal } from "./terminal.js";
 import type { Note, NoteType } from "./domain.js";
 import type { LinkAdjacency, LinkTargetResolution } from "./links.js";
 import type { SearchResult } from "./search.js";
@@ -14,17 +10,17 @@ import { truncate } from "./util.js";
 function typeColor(type: NoteType): string {
   switch (type) {
     case "decision":
-      return chalk.magenta(type);
+      return terminal.magenta(type);
     case "fact":
-      return chalk.cyan(type);
+      return terminal.cyan(type);
     case "preference":
-      return chalk.blue(type);
+      return terminal.blue(type);
     case "issue":
-      return chalk.red(type);
+      return terminal.red(type);
     case "context":
-      return chalk.green(type);
+      return terminal.green(type);
     default:
-      return chalk.gray(type);
+      return terminal.gray(type);
   }
 }
 
@@ -36,23 +32,25 @@ function dateShort(iso: string): string {
 
 function tagsStr(tags: ReadonlyArray<string>): string {
   if (!tags.length) return "";
-  return " " + tags.map((t) => chalk.gray(`#${t}`)).join(" ");
+  return " " + tags.map((t) => terminal.gray(`#${t}`)).join(" ");
 }
 
 /** One-line summary used by `list` and `context` digests. */
 export function summaryLine(m: Note): string {
-  const pin = m.pinned ? chalk.yellow("★ ") : "  ";
-  return `${pin}${chalk.bold(m.id)} ${typeColor(m.type)} ${m.title}${tagsStr(m.tags)}`;
+  const pin = m.pinned ? terminal.yellow("★ ") : "  ";
+  return `${pin}${terminal.bold(m.id)} ${typeColor(m.type)} ${m.title}${tagsStr(m.tags)}`;
 }
 
 /** Render the `list` view. */
 export function renderList(notes: ReadonlyArray<Note>): string {
-  if (!notes.length) return chalk.gray("(no notes)");
+  if (!notes.length) return terminal.gray("(no notes)");
   return notes
     .map((m) => {
       const line = summaryLine(m);
-      const meta = chalk.gray(`      ${dateShort(m.updated)}${m.author ? ` · ${m.author}` : ""}`);
-      const preview = m.body ? chalk.gray(`      ${truncate(m.body, 90)}`) : "";
+      const meta = terminal.gray(
+        `      ${dateShort(m.updated)}${m.author ? ` · ${m.author}` : ""}`,
+      );
+      const preview = m.body ? terminal.gray(`      ${truncate(m.body, 90)}`) : "";
       return `${line}\n${meta}${preview ? "\n" + preview : ""}`;
     })
     .join("\n");
@@ -87,30 +85,30 @@ export function renderFull(m: Note): string {
   const source = [m.sourceType, m.sourceRef].filter((p) => p !== undefined).join(" · ");
   if (source !== "") lifecycle.push(`source: ${source}`);
   const block =
-    lifecycle.length > 0 ? "\n" + chalk.gray(lifecycle.map((l) => `  ${l}`).join("\n")) : "";
+    lifecycle.length > 0 ? "\n" + terminal.gray(lifecycle.map((l) => `  ${l}`).join("\n")) : "";
 
   const head = [
-    `${chalk.bold(m.id)} ${chalk.bold(m.title)}`,
-    `${typeColor(m.type)}${tagsStr(m.tags)}${m.pinned ? " " + chalk.yellow("★ pinned") : ""}`,
-    chalk.gray(
+    `${terminal.bold(m.id)} ${terminal.bold(m.title)}`,
+    `${typeColor(m.type)}${tagsStr(m.tags)}${m.pinned ? " " + terminal.yellow("★ pinned") : ""}`,
+    terminal.gray(
       `${dateShort(m.created)}${m.updated !== m.created ? ` (updated ${dateShort(m.updated)})` : ""}${m.author ? ` · ${m.author}` : ""}`,
     ),
   ].join("\n");
-  return `${head}${block}\n\n${m.body || chalk.gray("(no body)")}`;
+  return `${head}${block}\n\n${m.body || terminal.gray("(no body)")}`;
 }
 
 /** Render search results with scores. */
 export function renderSearch(results: ReadonlyArray<SearchResult>, query = ""): string {
-  if (!results.length) return chalk.gray("(no matches)");
+  if (!results.length) return terminal.gray("(no matches)");
   return results
     .map(({ note: m, score }) => {
       const line = summaryLine(m);
-      const meta = chalk.gray(
+      const meta = terminal.gray(
         `      ${dateShort(m.updated)} · score ${score}${m.author ? ` · ${m.author}` : ""}`,
       );
       const snippet = matchingSnippet(m.body, query);
       const reason = `      ${searchRelevance(m, query)}`;
-      const preview = snippet === null ? "" : chalk.gray(`      ${JSON.stringify(snippet)}`);
+      const preview = snippet === null ? "" : terminal.gray(`      ${JSON.stringify(snippet)}`);
       return `${line}\n${meta}\n${reason}${preview ? "\n" + preview : ""}`;
     })
     .join("\n");
@@ -126,7 +124,7 @@ export interface ContextOpts {
 /** Render an agent-ready context digest (the `context` command). */
 export function renderContext(notes: ReadonlyArray<Note>, opts: ContextOpts): string {
   if (!notes.length) {
-    return chalk.gray(`No notes in scope "${opts.scope}".`);
+    return terminal.gray(`No notes in scope "${opts.scope}".`);
   }
 
   // Query mode: dump full bodies of matches.
@@ -239,7 +237,7 @@ function claimantLines(claimants: ReadonlyArray<string>, indent: string): string
   return lines;
 }
 
-/** Plain-text tag suffix. renderLinks never uses chalk (R11): the no-ANSI
+/** Plain-text tag suffix. renderLinks never applies styling (R11): the no-ANSI
  * contract holds by construction, and character math stays identical for the
  * op and the CLI regardless of TTY detection. */
 function plainTags(tags: ReadonlyArray<string>): string {

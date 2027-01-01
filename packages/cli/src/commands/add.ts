@@ -1,6 +1,6 @@
 /** `foretext add` — record a new note. */
 import { Effect, Option } from "effect";
-import chalk from "chalk";
+import { terminal } from "@foretext/core";
 import { NoteStore } from "@foretext/core";
 import { ConfigRepo } from "@foretext/core";
 import { projectStoreName, resolveScope } from "@foretext/core";
@@ -105,7 +105,7 @@ export const addCommand = (opts: AddOptions) =>
           aliases,
         });
         if (!edited || !edited.title) {
-          yield* out(chalk.gray("Aborted: a title is required."));
+          yield* out(terminal.gray("Aborted: a title is required."));
           return;
         }
         title = edited.title;
@@ -170,14 +170,14 @@ export const addCommand = (opts: AddOptions) =>
       { confirmWrite: opts.confirmWrite },
     );
 
-    yield* out(chalk.green("✓ Added ") + chalk.bold(`[${mem.id}]`) + ` ${mem.title}`);
-    yield* out(chalk.gray(`  ${mem.path}`));
+    yield* out(terminal.green("✓ Added ") + terminal.bold(`[${mem.id}]`) + ` ${mem.title}`);
+    yield* out(terminal.gray(`  ${mem.path}`));
     yield* reportScanOutcome(mem.scan);
     if (scope === "project" && Option.isSome(projectRoot)) {
       const tracked = (yield* cfg.loadProject(projectRoot.value)).tracked;
       if (tracked) {
         yield* out(
-          chalk.gray(
+          terminal.gray(
             `  commit it: git add ${projectStoreName(projectRoot.value)} && git commit -m "foretext: ${mem.title}"`,
           ),
         );

@@ -1,6 +1,6 @@
 /** `foretext where` — show resolved paths and current default scope. */
 import { Effect, Option } from "effect";
-import chalk from "chalk";
+import { terminal } from "@foretext/core";
 import { NoteStore } from "@foretext/core";
 import { resolveScope } from "@foretext/core";
 import {
@@ -18,21 +18,21 @@ export const whereCommand = () =>
     const projectRoot = yield* store.projectRoot();
     const scope = resolveScope(undefined, projectRoot);
 
-    yield* out(chalk.bold("Current scope:    ") + chalk.cyan(scope));
-    yield* out(chalk.bold("CWD:              ") + process.cwd());
+    yield* out(terminal.bold("Current scope:    ") + terminal.cyan(scope));
+    yield* out(terminal.bold("CWD:              ") + process.cwd());
     yield* out("");
-    yield* out(chalk.bold("Personal (global)"));
+    yield* out(terminal.bold("Personal (global)"));
     yield* out(`  root:     ${globalRoot()}`);
     yield* out(`  config:   ${globalConfigPath()}`);
     yield* out(`  notes:    ${globalNotesDir()}`);
     yield* out("");
-    yield* out(chalk.bold("Project"));
+    yield* out(terminal.bold("Project"));
     if (Option.isSome(projectRoot)) {
       const root = projectRoot.value;
-      yield* out(`  root:     ${chalk.cyan(root)}`);
+      yield* out(`  root:     ${terminal.cyan(root)}`);
       yield* out(`  config:   ${projectConfigPath(root)}`);
       yield* out(`  notes:    ${projectNotesDir(root)}`);
     } else {
-      yield* out(chalk.gray("  (no project memory store initialized here)"));
+      yield* out(terminal.gray("  (no project memory store initialized here)"));
     }
   });

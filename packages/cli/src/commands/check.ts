@@ -1,7 +1,7 @@
 /** `foretext check`: report store integrity. Read-only: no repair happens
  * here, the report is the product. */
 import { Effect, Option, Result } from "effect";
-import chalk from "chalk";
+import { terminal } from "@foretext/core";
 import path from "node:path";
 import { FileSystem } from "effect/FileSystem";
 import {
@@ -230,33 +230,34 @@ export const checkCommand = (opts: CheckOptions) =>
         const scopeWarnings = scopeDiags.filter((d) => d.severity === "warning");
         if (scopeDiags.length === 0) {
           yield* out(
-            `${chalk.green("✓")} ${c.scope}: ${c.scan.filesChecked} files checked, no problems found`,
+            `${terminal.green("✓")} ${c.scope}: ${c.scan.filesChecked} files checked, no problems found`,
           );
         } else if (scopeErrors.length === 0) {
           // advisory only: yellow, and no error summary is produced below
           yield* out(
-            `${chalk.yellow("⚠")} ${c.scope}: ${c.scan.filesChecked} files checked, ${
+            `${terminal.yellow("⚠")} ${c.scope}: ${c.scan.filesChecked} files checked, ${
               scopeWarnings.length
             } warning${scopeWarnings.length === 1 ? "" : "s"}`,
           );
         } else {
           yield* out(
-            `${chalk.red("✗")} ${c.scope}: ${c.scan.filesChecked} files checked, ${
+            `${terminal.red("✗")} ${c.scope}: ${c.scan.filesChecked} files checked, ${
               scopeDiags.length
             } problem${scopeDiags.length === 1 ? "" : "s"} found`,
           );
         }
         for (const d of scopeDiags) {
-          const label = d.severity === "warning" ? chalk.yellow("warning") : chalk.red("error");
+          const label =
+            d.severity === "warning" ? terminal.yellow("warning") : terminal.red("error");
           yield* out(`${label} [${d.code}] ${d.file}`);
           yield* out(`  ${d.message}`);
-          yield* out(chalk.gray(`  ${d.hint}`));
+          yield* out(terminal.gray(`  ${d.hint}`));
         }
       }
       for (const u of uncheckable) {
-        yield* out(`${chalk.red("✗")} ${u.scope}: could not be checked`);
+        yield* out(`${terminal.red("✗")} ${u.scope}: could not be checked`);
         yield* out(`  ${u.message}`);
-        yield* out(chalk.gray(`  ${u.hint}`));
+        yield* out(terminal.gray(`  ${u.hint}`));
       }
     }
 

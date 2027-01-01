@@ -17,7 +17,6 @@
   },
   "dependencies": {
     "@effect/platform-node": "catalog:",
-    "chalk": "^5.3.0",
     "effect": "catalog:",
     "js-yaml": "^4.3.1"
   },

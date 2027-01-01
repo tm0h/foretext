@@ -1,6 +1,6 @@
 /** `foretext search <query>` */
 import { Effect } from "effect";
-import chalk from "chalk";
+import { terminal } from "@foretext/core";
 import { validRetrievalPath } from "@foretext/core";
 import { NoteStore } from "@foretext/core";
 import { scopesToQuery } from "@foretext/core";
@@ -73,12 +73,12 @@ export const searchCommand = (query: string, opts: SearchOptions) =>
       });
       if (scopes.length > 1) {
         if (!first) yield* out("");
-        yield* out(chalk.bold(scope === "personal" ? "Personal" : "Project"));
+        yield* out(terminal.bold(scope === "personal" ? "Personal" : "Project"));
         first = false;
       }
       matches += results.length;
       yield* out(renderSearch(results, query));
     }
-    if (!matches) yield* out(chalk.gray(`No matches for "${query}".`));
+    if (!matches) yield* out(terminal.gray(`No matches for "${query}".`));
     yield* recordUsage({ kind: "search", source: "cli", matches, ms: elapsedUsageMs(started) });
   });

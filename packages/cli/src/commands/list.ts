@@ -1,6 +1,6 @@
 /** `foretext list` */
 import { Effect } from "effect";
-import chalk from "chalk";
+import { terminal } from "@foretext/core";
 import { NoteStore, effectiveStatus } from "@foretext/core";
 import { incompleteMemoryWarning, renderList, scopesToQuery } from "@foretext/core";
 import { out, err } from "../io.js";
@@ -50,8 +50,8 @@ export const listCommand = (opts: ListOptions) =>
       if (scopes.length > 1) {
         if (!first) yield* out("");
         yield* out(
-          chalk.bold(scope === "personal" ? "Personal" : "Project") +
-            chalk.gray(` (${notes.length})`),
+          terminal.bold(scope === "personal" ? "Personal" : "Project") +
+            terminal.gray(` (${notes.length})`),
         );
         first = false;
       }
@@ -62,19 +62,19 @@ export const listCommand = (opts: ListOptions) =>
       if (readable > 0) {
         // Entries exist but the filters matched none of them: the store is
         // fine, so do not claim it is unreadable.
-        yield* out(chalk.gray("No matching notes."));
+        yield* out(terminal.gray("No matching notes."));
       } else if (hiddenByLifecycle > 0) {
         // ENG-17 R13: entries exist but are all inactive and --all was not
         // given — say exactly that instead of implying unreadability.
         yield* out(
-          chalk.gray(
+          terminal.gray(
             `(${hiddenByLifecycle} ${hiddenByLifecycle === 1 ? "entry" : "entries"} hidden by lifecycle filters; use --all to show)`,
           ),
         );
       } else if (candidates > 0) {
-        yield* out(chalk.gray("(no readable notes)"));
+        yield* out(terminal.gray("(no readable notes)"));
       } else {
-        yield* out(chalk.gray("No notes yet. Add one with `foretext add`."));
+        yield* out(terminal.gray("No notes yet. Add one with `foretext add`."));
       }
     }
     // Fail-open but loud: exactly one bounded aggregate warning on stderr.

@@ -1,6 +1,6 @@
 /** `foretext edit <id>` — modify an existing note via flags, --stdin, or $EDITOR. */
 import { Effect } from "effect";
-import chalk from "chalk";
+import { terminal } from "@foretext/core";
 import { NoteStore } from "@foretext/core";
 import { ConfigRepo } from "@foretext/core";
 import { resolveScope } from "@foretext/core";
@@ -246,12 +246,12 @@ export const editCommand = (id: string, opts: EditOptions) =>
           aliases: mem.aliases,
         });
         if (!edited) {
-          yield* out(chalk.gray("Cancelled."));
+          yield* out(terminal.gray("Cancelled."));
           return;
         }
         const title = edited.title.trim();
         if (!title) {
-          yield* out(chalk.gray("Aborted: a title is required."));
+          yield* out(terminal.gray("Aborted: a title is required."));
           return;
         }
         const editedType = yield* checkType(edited.type);
@@ -276,7 +276,9 @@ export const editCommand = (id: string, opts: EditOptions) =>
     const updated = yield* store.update(scope, mem.id, patch, scan, {
       confirmWrite: opts.confirmWrite,
     });
-    yield* out(chalk.green("✓ Updated ") + chalk.bold(`[${updated.id}]`) + ` ${updated.title}`);
-    yield* out(chalk.gray(`  ${updated.path}`));
+    yield* out(
+      terminal.green("✓ Updated ") + terminal.bold(`[${updated.id}]`) + ` ${updated.title}`,
+    );
+    yield* out(terminal.gray(`  ${updated.path}`));
     yield* reportScanOutcome(updated.scan);
   });

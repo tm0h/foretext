@@ -1,6 +1,6 @@
 /** `foretext context` — emit an agent-ready digest for injection. */
 import { Effect, Option } from "effect";
-import chalk from "chalk";
+import { terminal } from "@foretext/core";
 import { ConfigRepo, NoteStore, type Note } from "@foretext/core";
 import { incompleteMemoryWarning, renderContext, scopesToQuery } from "@foretext/core";
 import { searchNotes } from "@foretext/core";
@@ -32,7 +32,7 @@ export interface ContextOptions {
 const buildContextDigest = (opts: ContextOptions) =>
   Effect.gen(function* () {
     // Output is meant for machine/agent consumption → force plain text.
-    chalk.level = 0;
+    terminal.disable();
 
     const tokens = opts.tokens === undefined ? undefined : Number(opts.tokens);
     if (tokens !== undefined) {

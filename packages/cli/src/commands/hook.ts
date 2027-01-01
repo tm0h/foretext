@@ -17,7 +17,7 @@ import { Console, Duration, Effect, Option } from "effect";
 import type { Console as ConsoleService } from "effect/Console";
 import { spawn } from "node:child_process";
 import process from "node:process";
-import chalk from "chalk";
+import { terminal } from "@foretext/core";
 import {
   hookDebugEnabled,
   HOOK_STDOUT_CAP_BYTES,
@@ -127,7 +127,7 @@ export const hookCommand = ({ host, event, timeoutMs = HOOK_TIMEOUT_MS }: HookOp
       );
     }
     // Hook output is context injection -> force plain text.
-    chalk.level = 0;
+    terminal.disable();
     const debug = hookDebugEnabled();
     const buffered = bufferedConsole();
     let failure: string | null = null;

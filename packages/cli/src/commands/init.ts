@@ -1,6 +1,6 @@
 /** `foretext init` — set up project memory in a project and choose tracking. */
 import { Effect } from "effect";
-import chalk from "chalk";
+import { terminal } from "@foretext/core";
 import { basename } from "node:path";
 import { FileSystem } from "effect/FileSystem";
 import { Path } from "effect/Path";
@@ -45,7 +45,7 @@ export const initCommand = (opts: InitOptions) =>
     } else {
       const tty = yield* isInteractive();
       if (tty) {
-        yield* out(chalk.bold("Initializing project memory at: ") + chalk.cyan(root));
+        yield* out(terminal.bold("Initializing project memory at: ") + terminal.cyan(root));
         tracked = yield* promptConfirm(
           "Track team memory in Git (shared with your whole team & cloud sessions)?",
           true,
@@ -89,36 +89,36 @@ export const initCommand = (opts: InitOptions) =>
 
     // Summary
     yield* out("");
-    yield* out(chalk.green("✓ Project memory initialized."));
-    yield* out(`  ${chalk.gray("location:")} ${projectDir(root)}`);
+    yield* out(terminal.green("✓ Project memory initialized."));
+    yield* out(`  ${terminal.gray("location:")} ${projectDir(root)}`);
     yield* out(
-      `  ${chalk.gray("tracking:")} ${
+      `  ${terminal.gray("tracking:")} ${
         tracked
-          ? chalk.green("git-tracked (shared with team)")
-          : chalk.yellow("gitignored (local only)")
+          ? terminal.green("git-tracked (shared with team)")
+          : terminal.yellow("gitignored (local only)")
       }`,
     );
     yield* out("");
-    yield* out(chalk.bold("Next steps"));
-    yield* out(`  ${chalk.gray("1.")} Record your first note:`);
+    yield* out(terminal.bold("Next steps"));
+    yield* out(`  ${terminal.gray("1.")} Record your first note:`);
     yield* out(
-      `     ${chalk.cyan('foretext add --title "Replaced X with Y" --type decision "because..."')}`,
+      `     ${terminal.cyan('foretext add --title "Replaced X with Y" --type decision "because..."')}`,
     );
-    yield* out(`  ${chalk.gray("2.")} See what's stored:    ${chalk.cyan("foretext list")}`);
+    yield* out(`  ${terminal.gray("2.")} See what's stored:    ${terminal.cyan("foretext list")}`);
     yield* out(
-      `  ${chalk.gray("3.")} Commit ${chalk.cyan(`${storeName}/`)} so teammates inherit it.`,
+      `  ${terminal.gray("3.")} Commit ${terminal.cyan(`${storeName}/`)} so teammates inherit it.`,
     );
     if (!tracked) {
       yield* out(
-        `     ${chalk.yellow("(memory is gitignored — toggle with `foretext config set tracked on` later)")}`,
+        `     ${terminal.yellow("(memory is gitignored — toggle with `foretext config set tracked on` later)")}`,
       );
     }
     yield* out("");
-    yield* out(chalk.bold("Agent integration"));
+    yield* out(terminal.bold("Agent integration"));
     yield* out(
-      chalk.gray("Put this in your agent/harness system prompt (or run `foretext inject`):"),
+      terminal.gray("Put this in your agent/harness system prompt (or run `foretext inject`):"),
     );
-    yield* out(chalk.gray("---"));
+    yield* out(terminal.gray("---"));
     yield* out(injectSnippet());
-    yield* out(chalk.gray("---"));
+    yield* out(terminal.gray("---"));
   });

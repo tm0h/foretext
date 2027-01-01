@@ -1,6 +1,6 @@
 /** `foretext remove <id>` */
 import { Effect } from "effect";
-import chalk from "chalk";
+import { terminal } from "@foretext/core";
 import { NoteStore } from "@foretext/core";
 import { resolveScope } from "@foretext/core";
 import { isInteractive, promptConfirm } from "../interactive.js";
@@ -18,11 +18,11 @@ export const removeCommand = (id: string, opts: { scope?: string; yes?: boolean 
       if (tty) {
         const ok = yield* promptConfirm(`Delete [${mem.id}] "${mem.title}"?`, false);
         if (!ok) {
-          yield* out(chalk.gray("Cancelled."));
+          yield* out(terminal.gray("Cancelled."));
           return;
         }
       }
     }
     yield* store.remove(scope, id);
-    yield* out(chalk.green("✓ Deleted ") + chalk.bold(`[${mem.id}]`) + ` ${mem.title}`);
+    yield* out(terminal.green("✓ Deleted ") + terminal.bold(`[${mem.id}]`) + ` ${mem.title}`);
   });

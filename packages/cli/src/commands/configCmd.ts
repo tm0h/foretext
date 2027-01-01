@@ -1,6 +1,6 @@
 /** `foretext config [action] [key] [value]` — view/edit configuration. */
 import { Effect, Option } from "effect";
-import chalk from "chalk";
+import { terminal } from "@foretext/core";
 import { ConfigRepo } from "@foretext/core";
 import { NoteStore } from "@foretext/core";
 import { FileSystem } from "effect/FileSystem";
@@ -53,15 +53,15 @@ export const configCommand = (action?: string, key?: string, value?: string) =>
     /* ----------------------------- list ----------------------------- */
     if (!action || action === "list" || action === "show") {
       const g = yield* cfg.loadGlobal();
-      yield* out(chalk.bold("Global") + chalk.gray(` (${globalConfigPath()})`));
+      yield* out(terminal.bold("Global") + terminal.gray(` (${globalConfigPath()})`));
       yield* out(`  author:  ${g.author ?? "(not set)"}`);
       yield* out(`  editor:  ${g.editor ?? "$EDITOR"}`);
       yield* out(`  contextPinned: ${g.contextPinned ?? "off"}`);
       yield* out(
-        `  autoContext:      ${g.autoContext === "off" ? chalk.yellow("off") : chalk.green("on")}`,
+        `  autoContext:      ${g.autoContext === "off" ? terminal.yellow("off") : terminal.green("on")}`,
       );
       yield* out(
-        `  autoContextScope: ${chalk.cyan(g.autoContextScope ?? DEFAULT_AUTO_CONTEXT_SCOPE)}`,
+        `  autoContextScope: ${terminal.cyan(g.autoContextScope ?? DEFAULT_AUTO_CONTEXT_SCOPE)}`,
       );
       yield* out(`  autoContextLimit: ${g.autoContextLimit ?? DEFAULT_AUTO_CONTEXT_LIMIT}`);
       yield* out(`  autoContextSelection: ${g.autoContextSelection ?? "curated"}`);
@@ -71,18 +71,18 @@ export const configCommand = (action?: string, key?: string, value?: string) =>
       yield* out(`  autoContextIncludeScoped: ${g.autoContextIncludeScoped ?? "off"}`);
       yield* out(`  autoContextIncludeInactive: ${g.autoContextIncludeInactive ?? "off"}`);
       yield* out(
-        `  personalSecretScan: ${chalk.cyan(g.personalSecretScan ?? DEFAULT_PERSONAL_SECRET_SCAN)}`,
+        `  personalSecretScan: ${terminal.cyan(g.personalSecretScan ?? DEFAULT_PERSONAL_SECRET_SCAN)}`,
       );
       if (Option.isSome(projectRootOpt)) {
         const p = yield* cfg.loadProject(projectRootOpt.value);
         yield* out("");
         yield* out(
-          chalk.bold("Project") + chalk.gray(` (${projectConfigPath(projectRootOpt.value)})`),
+          terminal.bold("Project") + terminal.gray(` (${projectConfigPath(projectRootOpt.value)})`),
         );
-        yield* out(`  tracked:     ${p.tracked ? chalk.green("on") : chalk.yellow("off")}`);
-        yield* out(`  defaultType: ${chalk.cyan(p.defaultType ?? "note")}`);
-        yield* out(`  author:      ${chalk.cyan(p.author ?? "(inherits global)")}`);
-        yield* out(`  secretScan:  ${chalk.cyan(p.secretScan ?? DEFAULT_SECRET_SCAN)}`);
+        yield* out(`  tracked:     ${p.tracked ? terminal.green("on") : terminal.yellow("off")}`);
+        yield* out(`  defaultType: ${terminal.cyan(p.defaultType ?? "note")}`);
+        yield* out(`  author:      ${terminal.cyan(p.author ?? "(inherits global)")}`);
+        yield* out(`  secretScan:  ${terminal.cyan(p.secretScan ?? DEFAULT_SECRET_SCAN)}`);
       }
       return;
     }
@@ -160,7 +160,7 @@ export const configCommand = (action?: string, key?: string, value?: string) =>
             );
           }
           yield* cfg.saveProject(root, { ...p, secretScan: policy });
-          yield* out(chalk.green("✓ set ") + `project.${key} = ${policy}`);
+          yield* out(terminal.green("✓ set ") + `project.${key} = ${policy}`);
           return;
         }
 
@@ -180,7 +180,7 @@ export const configCommand = (action?: string, key?: string, value?: string) =>
             if (on) yield* removeGitignoreLine(fs, gitRoot, `${projectStoreName(root)}/`);
             else yield* ensureGitignoreLine(fs, gitRoot, `${projectStoreName(root)}/`);
           }
-          yield* out(chalk.green("✓ set ") + `project.${key} = ${value}`);
+          yield* out(terminal.green("✓ set ") + `project.${key} = ${value}`);
           return;
         }
 
@@ -194,7 +194,7 @@ export const configCommand = (action?: string, key?: string, value?: string) =>
           );
         }
         yield* cfg.saveProject(root, { ...p, defaultType: t });
-        yield* out(chalk.green("✓ set ") + `project.${key} = ${value}`);
+        yield* out(terminal.green("✓ set ") + `project.${key} = ${value}`);
         return;
       }
 
@@ -278,7 +278,7 @@ export const configCommand = (action?: string, key?: string, value?: string) =>
         updated = { ...g, autoContextLimit: limit };
       }
       yield* cfg.saveGlobal(updated);
-      yield* out(chalk.green("✓ set ") + `global.${key} = ${value}`);
+      yield* out(terminal.green("✓ set ") + `global.${key} = ${value}`);
       return;
     }
 
