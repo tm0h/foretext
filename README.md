@@ -1,14 +1,17 @@
-# foretext
+# Foretext: persistent project memory for AI agents
 
 [![npm](https://img.shields.io/npm/v/foretext?label=foretext)](https://www.npmjs.com/package/foretext)
 [![Node](https://img.shields.io/node/v/foretext)](https://www.npmjs.com/package/foretext)
 [![CI](https://github.com/tm0h/foretext/actions/workflows/ci.yml/badge.svg)](https://github.com/tm0h/foretext/actions/workflows/ci.yml)
 
-Foretext gives AI agents durable memory across sessions. Save decisions,
-preferences, and lessons as plain Markdown with YAML frontmatter so you and
-your agents can read them with or without the CLI.
+Foretext is a local CLI that helps AI coding agents remember project decisions,
+conventions, and lessons across sessions. Any agent or script that can run
+shell commands can save and search the same notes. No server or plugin is required.
 
-New project notes live in `.foretext/notes/` and can be shared through Git.
+Foretext stores notes as plain Markdown files with YAML frontmatter, so
+you can read and edit them in any text editor.
+
+Review and share new project notes in `.foretext/notes/` through Git.
 New personal notes live in `~/.foretext/notes/` and stay local. Existing
 stores keep working in place. Check recalled memory against current evidence
 before acting on it.
@@ -33,6 +36,12 @@ Use `--untracked` to keep project memory out of Git.
 foretext init --tracked
 foretext add --title "Use pnpm for this project" --type preference --tags tooling \
   "CI expects pnpm-lock.yaml."
+```
+
+In a fresh session in the same checkout, ask your agent to look up which
+package manager the project uses and why.
+
+```sh
 foretext search "tag:tooling"
 ```
 
