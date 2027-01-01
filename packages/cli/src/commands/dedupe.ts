@@ -1,6 +1,6 @@
 /** `foretext dedupe` — repair duplicate ids (e.g. after merging branches). */
 import { Effect, Option } from "effect";
-import chalk from "chalk";
+import { terminal } from "@foretext/core";
 import { NoteStore } from "@foretext/core";
 import { resolveScope, isValidScopeArg, projectStoreName } from "@foretext/core";
 import { ValidationError } from "@foretext/core";
@@ -27,16 +27,16 @@ export const dedupeCommand = (opts: DedupeOptions) =>
 
     const { renumbered } = yield* store.dedupe(scope);
     if (!renumbered.length) {
-      yield* out(chalk.gray("No duplicate ids found."));
+      yield* out(terminal.gray("No duplicate ids found."));
       return;
     }
     for (const r of renumbered) {
-      yield* out(chalk.yellow(`${r.from} → ${r.to}`) + `  ${chalk.bold(r.title)}`);
+      yield* out(terminal.yellow(`${r.from} → ${r.to}`) + `  ${terminal.bold(r.title)}`);
     }
-    yield* out(chalk.green(`✓ Renumbered ${renumbered.length} note(s); ids are unique again.`));
+    yield* out(terminal.green(`✓ Renumbered ${renumbered.length} note(s); ids are unique again.`));
     if (scope === "project" && Option.isSome(projectRoot)) {
       yield* out(
-        chalk.gray(
+        terminal.gray(
           `  commit the fix: git add ${projectStoreName(projectRoot.value)} && git commit -m "foretext: dedupe ids"`,
         ),
       );

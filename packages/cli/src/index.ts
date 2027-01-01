@@ -11,7 +11,7 @@
  */
 import { Command, InvalidArgumentError, Option as CommandOption } from "commander";
 import { Effect, Exit, Cause } from "effect";
-import chalk from "chalk";
+import { terminal } from "@foretext/core";
 import process from "node:process";
 import { MainLive } from "@foretext/core";
 import { formatDomainError, isValidScopeArg, type DomainError } from "@foretext/core";
@@ -87,11 +87,11 @@ function run<A, E, R>(eff: Effect.Effect<A, E, R>): void {
         : e instanceof Error
           ? e.message
           : String(e);
-      console.error(chalk.red("error: ") + msg);
+      console.error(terminal.red("error: ") + msg);
       process.exitCode = 1;
     })
     .catch((err) => {
-      console.error(chalk.red("error: ") + (err instanceof Error ? err.message : String(err)));
+      console.error(terminal.red("error: ") + (err instanceof Error ? err.message : String(err)));
       process.exitCode = 1;
     });
 }
@@ -670,6 +670,6 @@ program
 program.parseAsync(process.argv).catch((err) => {
   // commander emits its own errors (e.g. unknown command); surface cleanly.
   if (err?.code === "commander.unknownCommand") process.exit(0);
-  console.error(chalk.red("error: ") + (err?.message ?? String(err)));
+  console.error(terminal.red("error: ") + (err?.message ?? String(err)));
   process.exit(1);
 });

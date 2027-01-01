@@ -54,7 +54,7 @@
  *   degrades to personal (documented degradation, not an error).
  */
 import { Effect, Option } from "effect";
-import chalk from "chalk";
+import { terminal } from "@foretext/core";
 import {
   NoteStore,
   ProjectNotInitializedError,
@@ -215,7 +215,9 @@ export const reviewCommand = (opts: ReviewOptions) =>
     // Human mode: the same data, deterministic order.
     yield* out("# Foretext review");
     if (findings.length === 0 && diagnostics.length === 0) {
-      yield* out(chalk.gray(`  (nothing to review: 0 findings across ${scopes.length} scope(s))`));
+      yield* out(
+        terminal.gray(`  (nothing to review: 0 findings across ${scopes.length} scope(s))`),
+      );
       return;
     }
     for (const c of scopeCounts) {
@@ -226,20 +228,20 @@ export const reviewCommand = (opts: ReviewOptions) =>
     for (const f of findings) {
       yield* out(`  [${f.scope}] ${f.id} ${f.reasons.join(",")} — ${f.title}`);
       yield* out(`    file: ${f.file}`);
-      yield* out(chalk.gray(`    reasons: ${f.reasons.join(", ")}`));
+      yield* out(terminal.gray(`    reasons: ${f.reasons.join(", ")}`));
     }
     // R11: candidate-level defects are report data in BOTH modes — they
     // never vanish behind the bounded skipped-file summary.
     for (const d of diagnostics) {
-      const label = d.severity === "warning" ? chalk.yellow("warning") : chalk.red("error");
+      const label = d.severity === "warning" ? terminal.yellow("warning") : terminal.red("error");
       yield* out(`  ${label} [${d.code}] ${d.file}`);
       yield* out(`    ${d.message}`);
-      yield* out(chalk.gray(`    ${d.hint}`));
+      yield* out(terminal.gray(`    ${d.hint}`));
     }
     const omitted = scans.reduce((n, s) => n + s.omittedFiles, 0);
     if (omitted > 0) {
       yield* out(
-        chalk.yellow(
+        terminal.yellow(
           `  ⚠ ${omitted} unreadable or invalid ${omitted === 1 ? "file" : "files"} skipped: run \`foretext check\``,
         ),
       );

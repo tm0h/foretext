@@ -87,7 +87,7 @@ describe("local diagnostics and statistics", () => {
     expect(cli("doctor")).toContain("project store: unhealthy");
   }, 25_000);
 
-  it("counts completed reads, keeps private input out of storage, and supports disable and clear", async () => {
+  it("counts completed reads and keeps private input out of storage", () => {
     expect(json("stats")).toMatchObject({ state: "empty", collection: "enabled", events: 0 });
     expect(cli("stats")).toContain("No usage statistics");
     cli("init", "--untracked");
@@ -116,9 +116,15 @@ describe("local diagnostics and statistics", () => {
     ]) {
       expect(raw).not.toContain(secret);
     }
+  }, 30_000);
+
+  it("preserves events while disabled and resumes recording after clearing", async () => {
+    cli("init", "--untracked");
+    cli("add", "privatebodyneedle", "--title", "Private Title", "--pinned");
+    cli("context");
     cli("stats", "--disable");
     cli("search", "privatebodyneedle");
-    expect(json("stats")).toMatchObject({ collection: "disabled", events: 4 });
+    expect(json("stats")).toMatchObject({ collection: "disabled", events: 1 });
     expect(json("stats", "--clear")).toMatchObject({ state: "empty", collection: "disabled" });
     expect(existsSync(events)).toBe(false);
     cli("stats", "--enable");

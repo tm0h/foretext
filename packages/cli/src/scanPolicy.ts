@@ -3,7 +3,7 @@
  * (project: `secretScan`, personal: `personalSecretScan`) with the core
  * defaults; `--allow-secrets` is the explicit per-write override. */
 import { Effect, Option } from "effect";
-import chalk from "chalk";
+import { terminal } from "@foretext/core";
 import { ConfigRepo, resolveSecretPolicy } from "@foretext/core";
 import type { ConfigErrorUnion, ConfigRepoShape } from "@foretext/core";
 import type { Scope, ScanEvaluation, ScanOptions } from "@foretext/core";
@@ -33,16 +33,18 @@ export const reportScanOutcome = (scan: ScanEvaluation): Effect.Effect<void> =>
     const count = `${scan.findings.length} finding${scan.findings.length === 1 ? "" : "s"}`;
     if (scan.overrideUsed) {
       yield* out(
-        chalk.yellow(`⚠ Secret scan bypassed (--allow-secrets): ${count} written anyway.`),
+        terminal.yellow(`⚠ Secret scan bypassed (--allow-secrets): ${count} written anyway.`),
       );
     } else {
-      yield* out(chalk.yellow(`⚠ Secret scan warning: ${count}.`));
+      yield* out(terminal.yellow(`⚠ Secret scan warning: ${count}.`));
     }
     for (const f of scan.findings) {
-      yield* out(chalk.yellow(`  line ${f.line}, column ${f.column}: ${f.rule} (${f.category})`));
+      yield* out(
+        terminal.yellow(`  line ${f.line}, column ${f.column}: ${f.rule} (${f.category})`),
+      );
     }
     yield* out(
-      chalk.gray(
+      terminal.gray(
         "  Keep real secrets in a dedicated secret manager; matched text is never displayed.",
       ),
     );

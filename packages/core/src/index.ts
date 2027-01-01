@@ -22,6 +22,7 @@ export * from "./scope.js";
 export * from "./location.js";
 export * from "./paths.js";
 export * from "./format.js";
+export { terminal } from "./terminal.js";
 export * from "./templates.js";
 export * from "./gitignore.js";
 export * from "./util.js";

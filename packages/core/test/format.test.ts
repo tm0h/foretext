@@ -174,7 +174,7 @@ describe("renderFull / related (ENG-42)", () => {
   });
 });
 
-/* ENG-45: the link-graph formatter. Pure plain text (no chalk), driven by a
+/* ENG-45: the link-graph formatter. Pure plain text, driven by a
  * pre-sliced page of the flattened outgoing-then-incoming row stream. The
  * formatter never resolves ids and never touches the store. */
 describe("renderLinks (ENG-45)", () => {

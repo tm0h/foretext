@@ -20,7 +20,7 @@
 import { Effect } from "effect";
 import { FileSystem } from "effect/FileSystem";
 import { Path } from "effect/Path";
-import chalk from "chalk";
+import { terminal } from "@foretext/core";
 import { lstat } from "node:fs/promises";
 import os from "node:os";
 import { dirname, join, resolve } from "node:path";
@@ -284,7 +284,7 @@ const validateHermesProfile = (root: string) =>
 
 export const installCommand = (opts: InstallOptions) =>
   Effect.gen(function* () {
-    chalk.level = 0;
+    terminal.disable();
     const t = targetFor(opts.target);
     if (t === null) {
       return yield* Effect.fail(
